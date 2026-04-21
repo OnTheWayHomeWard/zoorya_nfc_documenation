@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoorya NFC · Partner Integration Guide</title>
+<style>
+    :root {
+        --brand: #28A9DF;
+        --brand-dark: #1B86B5;
+        --brand-light: #E6F4FB;
+        --ink: #1E1E1E;
+        --muted: #6B6B6B;
+        --soft: #9A9A9A;
+        --divider: #E5E5E5;
+        --bg: #F5F7FA;
+        --code-bg: #1E2430;
+        --code-text: #E8EAED;
+        --success: #23A86A;
+        --warning: #E8A33B;
+        --danger:  #D8453B;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.6;
+    }
+    header.hero {
+        background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+        color: white;
+        padding: 56px 40px 64px;
+    }
+    header.hero .inner { max-width: 1080px; margin: 0 auto; }
+    header.hero .kicker {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.85;
+        margin-bottom: 12px;
+    }
+    header.hero h1 {
+        margin: 0 0 10px;
+        font-size: 38px;
+        letter-spacing: -0.5px;
+    }
+    header.hero p {
+        margin: 0;
+        font-size: 17px;
+        max-width: 780px;
+        opacity: 0.95;
+    }
+    header.hero .meta {
+        margin-top: 28px;
+        font-size: 13px;
+        opacity: 0.85;
+    }
+
+    .page { display: flex; max-width: 1220px; margin: 0 auto; padding: 36px 24px 80px; gap: 40px; }
+    nav.toc {
+        position: sticky; top: 20px;
+        align-self: flex-start;
+        min-width: 240px;
+        max-width: 260px;
+        font-size: 13px;
+    }
+    nav.toc h4 {
+        margin: 0 0 10px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--soft);
+    }
+    nav.toc a {
+        display: block;
+        padding: 6px 10px;
+        margin-bottom: 2px;
+        color: var(--muted);
+        text-decoration: none;
+        border-left: 2px solid transparent;
+        border-radius: 0 6px 6px 0;
+    }
+    nav.toc a:hover { background: var(--brand-light); color: var(--brand-dark); border-left-color: var(--brand); }
+
+    main { flex: 1; min-width: 0; }
+    section {
+        background: white;
+        border: 1px solid var(--divider);
+        border-radius: 12px;
+        padding: 34px 38px;
+        margin-bottom: 22px;
+        scroll-margin-top: 20px;
+    }
+    section h2 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        color: var(--ink);
+        border-bottom: 2px solid var(--brand-light);
+        padding-bottom: 10px;
+    }
+    section h2 .num {
+        color: var(--brand);
+        font-weight: 600;
+        margin-right: 10px;
+    }
+    section h3 {
+        margin-top: 28px;
+        margin-bottom: 8px;
+        font-size: 18px;
+        color: var(--brand-dark);
+    }
+    section h4 {
+        margin-top: 20px;
+        margin-bottom: 6px;
+        font-size: 15px;
+        color: var(--ink);
+    }
+    p, ul, ol { color: #333; font-size: 15px; }
+    ul li, ol li { margin-bottom: 6px; }
+    code { font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace; font-size: 13px; background: var(--brand-light); padding: 2px 6px; border-radius: 4px; color: var(--brand-dark); }
+    pre {
+        background: var(--code-bg);
+        color: var(--code-text);
+        padding: 18px 20px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-family: "SF Mono", Consolas, Monaco, "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.55;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    pre .k { color: #C678DD; }   /* keyword */
+    pre .s { color: #98C379; }   /* string */
+    pre .c { color: #7F8C9B; font-style: italic; }   /* comment */
+    pre .t { color: #E5C07B; }   /* type */
+    pre .n { color: #61AFEF; }   /* name/function */
+    pre .a { color: #D19A66; }   /* attr */
+
+    .callout {
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin: 18px 0;
+        font-size: 14px;
+        border-left: 4px solid var(--brand);
+        background: var(--brand-light);
+        color: var(--brand-dark);
+    }
+    .callout.warn { background: #FFF7E6; border-left-color: var(--warning); color: #7A5300; }
+    .callout.danger { background: #FDECEB; border-left-color: var(--danger); color: #7A1A15; }
+    .callout.tip { background: #E8F7EE; border-left-color: var(--success); color: #0E5A38; }
+    .callout strong { font-weight: 600; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+        font-size: 14px;
+    }
+    table th, table td {
+        padding: 10px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--divider);
+        vertical-align: top;
+    }
+    table th {
+        background: var(--brand-light);
+        color: var(--brand-dark);
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    table tr:last-child td { border-bottom: none; }
+
+    .step {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        margin: 22px 0;
+        padding: 22px;
+        background: #FAFBFC;
+        border-radius: 10px;
+        border: 1px solid var(--divider);
+    }
+    .step .num-circle {
+        flex-shrink: 0;
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+    }
+    .step .body { flex: 1; }
+    .step h4 { margin-top: 0; }
+    .step p:last-child { margin-bottom: 0; }
+
+    .pos-mockup {
+        background: linear-gradient(135deg, #2A2F3A 0%, #1A1E27 100%);
+        border-radius: 20px;
+        padding: 16px;
+        margin: 18px 0;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .pos-mockup .screen {
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 22px;
+        color: var(--ink);
+        font-size: 14px;
+    }
+    .pos-mockup .pos-label {
+        color: #8A93A3;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .fake-btn {
+        display: inline-block;
+        background: var(--brand);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        margin: 4px 0;
+    }
+    .fake-btn.outline {
+        background: transparent;
+        color: var(--brand);
+        border: 1.5px solid var(--brand);
+    }
+    .fake-radio {
+        display: block;
+        padding: 4px 0;
+        color: var(--muted);
+    }
+    .fake-radio.selected { color: var(--brand-dark); font-weight: 600; }
+    .fake-radio::before { content: "◯ "; margin-right: 4px; }
+    .fake-radio.selected::before { content: "⦿ "; color: var(--brand); }
+
+    /* Phone mockups + flow layout */
+    .phone-mockup {
+        display: inline-block;
+        background: #1A1E27;
+        border-radius: 26px;
+        padding: 10px 6px 12px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+        width: 220px;
+        vertical-align: top;
+    }
+    .phone-mockup .notch {
+        width: 50px; height: 5px;
+        background: #000;
+        border-radius: 3px;
+        margin: 0 auto 8px;
+    }
+    .phone-mockup .screen {
+        background: var(--bg);
+        border-radius: 14px;
+        height: 380px;
+        padding: 10px;
+        overflow: hidden;
+        font-size: 10px;
+        color: var(--ink);
+    }
+    .phone-mockup .screen .hdr {
+        background: var(--brand);
+        color: white;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin: -4px -4px 8px;
+    }
+    .phone-mockup .screen .hdr .eyebrow { font-size: 8px; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+    .phone-mockup .screen .hdr .ttl { font-size: 14px; margin-top: 2px; }
+    .phone-mockup .screen .card {
+        background: white;
+        border: 1px solid var(--divider);
+        border-radius: 8px;
+        padding: 10px;
+        margin-bottom: 6px;
+    }
+    .phone-mockup .screen .card .lbl { font-size: 8px; color: var(--soft); letter-spacing: 0.8px; text-transform: uppercase; }
+    .phone-mockup .screen .card .big {
+        color: var(--brand);
+        font-size: 22px;
+        font-weight: bold;
+        margin-top: 2px;
+    }
+    .phone-mockup .screen .mini-btn {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 10px;
+        text-align: center;
+    }
+    .phone-mockup .screen .mini-btn.primary { background: var(--brand); color: white; }
+    .phone-mockup .screen .mini-btn.outline { background: white; color: var(--muted); border: 1px solid var(--divider); }
+    .phone-mockup .label {
+        color: white;
+        font-size: 11px;
+        text-align: center;
+        padding: 6px 4px 0;
+        opacity: 0.9;
+    }
+
+    .pos-mini {
+        background: #1A1E27;
+        border-radius: 14px;
+        padding: 8px;
+        width: 360px;
+        display: inline-block;
+        vertical-align: top;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+    .pos-mini .screen {
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 11px;
+        min-height: 180px;
+    }
+    .pos-mini .label {
+        color: white;
+        font-size: 11px;
+        text-align: center;
+        padding: 6px 4px 0;
+        opacity: 0.9;
+    }
+
+    .flow-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 18px 0;
+        padding: 18px;
+        background: #F0F4F8;
+        border-radius: 12px;
+    }
+    .flow-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .flow-arrow {
+        font-size: 28px;
+        color: var(--brand);
+        font-weight: bold;
+        padding: 0 4px;
+    }
+    .step-badge {
+        background: var(--brand);
+        color: white;
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+    .modal-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-dlg {
+        background: white;
+        border-radius: 10px;
+        padding: 12px;
+        width: 80%;
+        font-size: 10px;
+    }
+    .modal-dlg strong { font-size: 11px; }
+
+    .badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-right: 6px;
+    }
+    .badge.blue { background: var(--brand-light); color: var(--brand-dark); }
+    .badge.green { background: #E8F7EE; color: #0E5A38; }
+    .badge.orange { background: #FFF1E0; color: #8A4600; }
+
+    .footnote {
+        text-align: center;
+        color: var(--soft);
+        font-size: 12px;
+        padding: 30px 0;
+    }
+
+    @media (max-width: 900px) {
+        .page { flex-direction: column; padding: 20px; }
+        nav.toc { position: static; max-width: none; margin-bottom: 20px; }
+        section { padding: 22px 18px; }
+        header.hero { padding: 36px 20px 44px; }
+        header.hero h1 { font-size: 28px; }
+    }
+</style>
+</head>
+<body>
+
+<header class="hero">
+    <div class="inner">
+        <div class="kicker">Zoorya NFC</div>
+        <h1>Partner Integration Guide</h1>
+        <p>Everything you need to receive NFC payments from a Zoorya POS and let your customers confirm with PIN inside your own app.</p>
+        <div class="meta">Version 1.0.0 &nbsp;·&nbsp; Android Java &nbsp;·&nbsp; NFC</div>
+    </div>
+</header>
+
+<div class="page">
+    <nav class="toc">
+        <h4>Contents</h4>
+        <a href="#intro">1. Introduction</a>
+        <a href="#package">2. What you'll receive</a>
+        <a href="#prereq">3. Prerequisites</a>
+        <a href="#architecture">4. How the system works</a>
+        <a href="#pos-tour">5. Using the Zoorya POS</a>
+        <a href="#install-demo">6. Install the phone demo app</a>
+        <a href="#demo-run">7. Run the demo flows</a>
+        <a href="#integrate">8. Integrate into your app</a>
+        <a href="#payload">9. Payload contract</a>
+        <a href="#modes">10. Two reception modes</a>
+        <a href="#testing">11. Test your integration</a>
+        <a href="#backend">12. After the tap: your backend</a>
+        <a href="#faq">13. FAQ &amp; troubleshooting</a>
+        <a href="#support">14. Support</a>
+    </nav>
+
+    <main>
+
+<!-- 1. INTRODUCTION -->
+<section id="intro">
+    <h2><span class="num">1.</span>Introduction</h2>
+    <p>Zoorya is rolling out NFC-powered "tap to pay" on its merchant POS tablets. Instead of a customer opening your banking or wallet app and scanning a QR code, they simply <strong>tap their phone on the POS</strong>. Your app receives the merchant and amount details instantly and asks the customer to confirm.</p>
+    <p>This guide walks you through the entire integration, from powering on the Zoorya POS we give you, running the full test flow with our reference phone app, and finally merging the code into your production app.</p>
+    <div class="callout">
+        <strong>Who this is for:</strong> Android engineers at partner banks, wallet providers, and mobile-money companies integrating with the Zoorya POS ecosystem.
+    </div>
+</section>
+
+<!-- 2. WHAT YOU'LL RECEIVE -->
+<section id="package">
+    <h2><span class="num">2.</span>What you'll receive from us</h2>
+    <p>Three deliverables:</p>
+    <ol>
+        <li><strong>A Zoorya POS device.</strong> A pre-configured tablet with the Zoorya HCE app already installed and ready to use. You simply power it on. No setup required on your side.</li>
+        <li><strong>Zoorya NFC SDK Demo</strong> <em>(full Android Studio project).</em> The reference partner app. Its <code>nfc/</code> package is the SDK you copy into your own app. The rest is example UX you can imitate or replace.</li>
+        <li><strong>This guide.</strong></li>
+    </ol>
+    <div class="callout tip">
+        <strong>The POS is ours.</strong> You never install anything on it, never write code for it, never worry about it. It just works.
+    </div>
+</section>
+
+<!-- 3. PREREQUISITES -->
+<section id="prereq">
+    <h2><span class="num">3.</span>Prerequisites</h2>
+    <table>
+        <tr><th>Item</th><th>Minimum</th><th>Why</th></tr>
+        <tr><td>Zoorya POS device</td><td>Supplied by Zoorya</td><td>Running the Zoorya HCE app (already installed)</td></tr>
+        <tr><td>Android phone</td><td>Android 7.0 (API 24) with NFC</td><td>Where your partner app runs</td></tr>
+        <tr><td>Android Studio</td><td>Meerkat / Hedgehog or newer</td><td>Building the reference demo and your own app</td></tr>
+        <tr><td>JDK</td><td>17 or 21</td><td>Required by AGP 8.2+</td></tr>
+        <tr><td>ADB (optional)</td><td>Platform tools</td><td>Installing the demo, viewing logs</td></tr>
+    </table>
+    <p>On the test phone, NFC must be <strong>enabled</strong> and the screen <strong>unlocked</strong> for any tap to dispatch.</p>
+</section>
+
+<!-- 4. HOW THE SYSTEM WORKS -->
+<section id="architecture">
+    <h2><span class="num">4.</span>How the system works</h2>
+    <p>Three moving parts:</p>
+    <pre><code><span class="c">┌─────────────────┐   NFC tap    ┌──────────────────┐   HTTPS    ┌──────────────┐</span>
+<span class="c">│  Zoorya POS     │ ───────────&gt; │  Customer phone  │ ─────────&gt; │ Your backend │</span>
+<span class="c">│                 │              │  (YOUR app)      │            │  + Zoorya    │</span>
+<span class="c">└─────────────────┘              └──────────────────┘            └──────────────┘</span></code></pre>
+    <ol>
+        <li><strong>The cashier pushes a payment on the Zoorya POS.</strong> The POS packages the transaction details (<code>merchant_code</code>, <code>amount</code>, <code>currency</code>, <code>ref</code>, plus any custom fields) into an NFC payload and goes into "tap-ready" mode.</li>
+        <li><strong>The customer taps their phone on the POS.</strong> Android reads the NFC payload and delivers it to your app (either by auto-launching your app, or by delivering it to an already-open "Tap to Pay" screen).</li>
+        <li><strong>Your app parses the data</strong> with the Zoorya NFC SDK (<code>ZooryaNFC.parseIntent(intent)</code>) and shows your own confirmation screen.</li>
+        <li><strong>The customer confirms with PIN or biometric</strong> inside your app.</li>
+        <li><strong>Your backend charges the customer and notifies Zoorya.</strong> This happens server-to-server over HTTPS. Zoorya's backend then pushes a confirmation to the POS.</li>
+    </ol>
+    <div class="callout tip">
+        <strong>Good mental model:</strong> NFC is just the "initiator". From the moment your confirmation screen appears, the rest is <em>exactly</em> your existing in-app payment flow, simply triggered by a tap instead of a QR scan or a deep-link.
+    </div>
+</section>
+
+<!-- 5. USING THE ZOORYA POS -->
+<section id="pos-tour">
+    <h2><span class="num">5.</span>Using the Zoorya POS</h2>
+    <p>The POS runs the <strong>Zoorya HCE</strong> app full-screen in landscape. When you receive it, simply power it on and open the app (if it isn't already open).</p>
+
+    <h3>The Home screen</h3>
+    <p>A blue hero card on the left with a single <strong>Push Payment</strong> button, and a "How the demo works" panel on the right.</p>
+    <div class="pos-mockup">
+        <div class="pos-label">Zoorya POS · Home</div>
+        <div class="screen" style="display:flex; gap:16px;">
+            <div style="flex:1; background:var(--brand); color:white; padding:20px; border-radius:10px;">
+                <div style="font-size:22px; font-weight:bold;">Zoorya HCE</div>
+                <div style="font-size:12px; opacity:0.9; margin:6px 0 20px;">Push payments to partner apps via NFC tap</div>
+                <div class="fake-btn" style="background:white; color:var(--brand);">Push Payment →</div>
+            </div>
+            <div style="flex:1; background:white; border:1px solid var(--divider); padding:18px; border-radius:10px;">
+                <strong>How the demo works</strong>
+                <ol style="padding-left:20px; font-size:12px; color:var(--muted);">
+                    <li>Tap <em>Push Payment</em></li>
+                    <li>Choose how the data should be received</li>
+                    <li>Fill in the payment details</li>
+                    <li>Tap a phone on this device</li>
+                    <li>The phone shows the confirmation screen</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    <p>Press <strong>Push Payment</strong> to open the transaction composer.</p>
+
+    <h3>The Push Payment screen</h3>
+    <p>Two columns: <strong>Tap Mode + controls</strong> on the left, <strong>Payment Data</strong> on the right.</p>
+
+    <div class="pos-mockup">
+        <div class="pos-label">Zoorya POS · Push Payment</div>
+        <div class="screen" style="display:flex; gap:12px;">
+            <div style="flex:1; border:1px solid var(--brand-light); padding:14px; border-radius:8px;">
+                <strong style="font-size:13px;">Tap Mode</strong>
+                <div class="fake-radio selected">Auto-launch (Open Mode)</div>
+                <div class="fake-radio">Auto-launch (Specific App)</div>
+                <div class="fake-radio">Foreground Listen</div>
+                <div style="height:14px;"></div>
+                <div style="display:flex; gap:8px;">
+                    <div class="fake-btn outline" style="flex:1;">Stop / Close HCE</div>
+                    <div class="fake-btn" style="flex:1.6;">Push Payment</div>
+                </div>
+                <div style="background:#FAFBFC; border:1px solid var(--divider); border-radius:6px; padding:10px; margin-top:12px; font-family:monospace; font-size:11px; color:var(--muted);">Idle. Press Push Payment to start.</div>
+            </div>
+            <div style="flex:1; border:1px solid var(--brand-light); padding:14px; border-radius:8px;">
+                <strong style="font-size:13px;">Payment Data</strong>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <div style="flex:1;"><div style="font-size:10px; color:var(--soft);">Merchant Code</div><div style="border-bottom:1px solid var(--divider); padding:4px 0;">12345</div></div>
+                    <div style="flex:1;"><div style="font-size:10px; color:var(--soft);">Amount</div><div style="border-bottom:1px solid var(--divider); padding:4px 0;">100</div></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <div style="flex:1;"><div style="font-size:10px; color:var(--soft);">Currency</div><div style="border-bottom:1px solid var(--divider); padding:4px 0;">ETB</div></div>
+                    <div style="flex:1;"><div style="font-size:10px; color:var(--soft);">Reference</div><div style="border-bottom:1px solid var(--divider); padding:4px 0;">ORDER001</div></div>
+                </div>
+                <div style="color:var(--brand); font-weight:bold; margin-top:10px; font-size:13px;">+ Add field</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Left column controls</h3>
+    <h4>Tap Mode (radio)</h4>
+    <table>
+        <tr><th>Option</th><th>What it does</th><th>Good for</th></tr>
+        <tr>
+            <td><strong>Auto-launch (Open Mode)</strong></td>
+            <td>Writes a <code>zoorya://pay?…</code> URL. Any installed app declaring <code>android:scheme="zoorya"</code> can be launched on tap.</td>
+            <td>Multi-partner ecosystem. Lets the customer choose which app handles the payment.</td>
+        </tr>
+        <tr>
+            <td><strong>Auto-launch (Specific App)</strong></td>
+            <td>Writes the payment data plus a hint telling Android to launch <em>one specific</em> package. Reveals a <strong>Target app package</strong> input where you type the Android package ID (e.g. <code>com.yourbank.wallet</code>).</td>
+            <td>Pairing the POS with a single partner app. Dev-testing your own app.</td>
+        </tr>
+        <tr>
+            <td><strong>Foreground Listen</strong></td>
+            <td>Writes the payment data in a format that <em>only</em> an app with an open, actively-listening "Tap to Pay" screen will receive.</td>
+            <td>Guided in-app payment flows where the customer is already on your payment screen.</td>
+        </tr>
+    </table>
+
+    <h4>Target app package (only visible in Specific App mode)</h4>
+    <p>Defaults to <code>com.zoorya.zooryanfcsdkdemo</code> (the reference phone app). Change it to your own Android package ID when testing your integration.</p>
+
+    <h4>Stop / Close HCE (outlined button)</h4>
+    <p>Powers down NFC card emulation. Use it when you're done testing. Otherwise the POS continues broadcasting until the screen is left.</p>
+
+    <h4>Push Payment (blue button)</h4>
+    <p>Reads the Payment Data on the right, encodes it in NFC, and activates card emulation. The status card below updates to <em>HCE active. Tap a phone now.</em></p>
+
+    <h4>Status card</h4>
+    <p>Monospace log showing exactly what was written on the last push (e.g. <code>Open Mode → zoorya://pay?merchant_code=12345&amount=100&currency=ETB&ref=ORDER001</code>). Useful when you're checking whether the data matches what you expect.</p>
+
+    <h3>Right column: Payment Data</h3>
+    <h4>Four standard fields (pre-filled)</h4>
+    <p>Merchant Code, Amount, Currency, Reference. Edit any of them to change what the POS sends. Zoorya standardises on these four. Your app's SDK exposes them via <code>getMerchantCode()</code>, <code>getAmount()</code>, <code>getCurrency()</code>, <code>getReference()</code>.</p>
+
+    <h4>Custom fields (+ Add field)</h4>
+    <p>Tap <strong>+ Add field</strong> to append a row with a <em>key</em> input and a <em>value</em> input. Add as many as you need. The × on each row removes it. Any custom field you add is delivered to your app alongside the standard ones and is accessible via <code>data.get("your_key")</code>.</p>
+
+    <div class="callout">
+        <strong>End-to-end recap:</strong> edit fields → pick a Tap Mode → press Push Payment → the POS goes live → customer taps phone → your app receives the payment. When done, press Stop / Close HCE.
+    </div>
+</section>
+
+<!-- 6. INSTALL THE PHONE DEMO APP -->
+<section id="install-demo">
+    <h2><span class="num">6.</span>Install the phone demo app</h2>
+    <p>The POS is ready out of the box. The only setup on your side is the reference phone app.</p>
+    <div class="step">
+        <div class="num-circle">1</div>
+        <div class="body">
+            <h4>Open the project in Android Studio</h4>
+            <p>Unzip the <code>ZooryaNFCSDKDemo</code> archive we provided and open it as an existing Android Studio project. It will sync Gradle and resolve dependencies automatically.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="num-circle">2</div>
+        <div class="body">
+            <h4>Plug in an NFC-capable Android phone</h4>
+            <p>Enable USB debugging in Developer Options. The phone's applicationId is <code>com.zoorya.zooryanfcsdkdemo</code>.</p>
+        </div>
+    </div>
+    <div class="step">
+        <div class="num-circle">3</div>
+        <div class="body">
+            <h4>Run the app</h4>
+            <p>From Android Studio press ▶ Run. The app installs and opens to the blue hero screen with a <strong>Listen for NFC tap</strong> button.</p>
+        </div>
+    </div>
+    <div class="callout warn">
+        <strong>Open it once from the launcher</strong> after install. Android won't dispatch NFC events to an app that has never been launched by the user.
+    </div>
+</section>
+
+<!-- 7. RUN THE DEMO FLOWS -->
+<section id="demo-run">
+    <h2><span class="num">7.</span>Run the demo flows</h2>
+    <p>Two scenarios end-to-end with visual walkthroughs. Both use the same payment data. The difference is <em>how</em> the data reaches your app.</p>
+
+    <!-- SCENARIO A: AUTO-LAUNCH -->
+    <h3><span class="badge blue">Scenario A</span> Auto-launch (POS opens your app)</h3>
+    <p>The customer can be on the home screen or inside any other app. A tap on the POS launches your app automatically and jumps straight to the confirmation screen.</p>
+
+    <div class="flow-row">
+        <!-- Step 1: POS Home -->
+        <div class="flow-step">
+            <span class="step-badge">1</span>
+            <div class="pos-mini">
+                <div class="screen" style="display:flex; gap:8px;">
+                    <div style="flex:1; background:var(--brand); color:white; padding:10px; border-radius:6px;">
+                        <div style="font-size:14px; font-weight:bold;">Zoorya HCE</div>
+                        <div style="font-size:9px; opacity:0.9; margin:4px 0 12px;">Push payments via NFC tap</div>
+                        <div style="background:white; color:var(--brand); padding:6px 10px; border-radius:6px; font-weight:bold; font-size:10px; display:inline-block;">Push Payment →</div>
+                    </div>
+                    <div style="flex:1; background:white; border:1px solid var(--divider); padding:10px; border-radius:6px; font-size:9px; color:var(--muted);">
+                        <strong style="font-size:10px; color:var(--ink);">How it works</strong>
+                        <div style="margin-top:6px;">1. Tap Push Payment<br>2. Pick a mode<br>3. Fill details<br>4. Tap a phone</div>
+                    </div>
+                </div>
+                <div class="label">POS — Home screen</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 2: POS Push Payment filled -->
+        <div class="flow-step">
+            <span class="step-badge">2</span>
+            <div class="pos-mini">
+                <div class="screen" style="display:flex; gap:6px;">
+                    <div style="flex:1; background:white; border:1px solid var(--brand-light); padding:8px; border-radius:6px;">
+                        <strong style="font-size:10px;">Tap Mode</strong>
+                        <div class="fake-radio" style="font-size:9px;">Open Mode</div>
+                        <div class="fake-radio selected" style="font-size:9px;">Specific App</div>
+                        <div class="fake-radio" style="font-size:9px;">Foreground Listen</div>
+                        <div style="background:var(--brand-light); padding:4px 6px; border-radius:4px; font-size:8px; color:var(--brand-dark); margin-top:4px;">com.yourbank.wallet</div>
+                    </div>
+                    <div style="flex:1; background:white; border:1px solid var(--brand-light); padding:8px; border-radius:6px; font-size:9px;">
+                        <strong style="font-size:10px;">Payment</strong>
+                        <div style="margin-top:4px;">Merchant: 12345</div>
+                        <div>Amount: 100</div>
+                        <div>Currency: ETB</div>
+                        <div>Ref: ORDER001</div>
+                        <div style="background:var(--brand); color:white; padding:4px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-top:6px; text-align:center;">Push Payment</div>
+                    </div>
+                </div>
+                <div class="label">POS — Fill &amp; push</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 3: POS Active / Phone Home -->
+        <div class="flow-step">
+            <span class="step-badge">3</span>
+            <div class="phone-mockup" style="width:160px;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px;">
+                    <div style="background:#00000010; padding:60px 10px; border-radius:8px; text-align:center;">
+                        <div style="font-size:9px; color:var(--muted);">Home screen / other app</div>
+                        <div style="font-size:20px; margin-top:8px;">📱</div>
+                        <div style="font-size:10px; color:var(--muted); margin-top:6px;">customer taps POS</div>
+                    </div>
+                </div>
+                <div class="label">Phone — any screen</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 4: Phone Confirm -->
+        <div class="flow-step">
+            <span class="step-badge">4</span>
+            <div class="phone-mockup" style="width:160px;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px;">
+                    <div class="hdr">
+                        <div class="eyebrow">Zoorya</div>
+                        <div class="ttl" style="font-size:12px;">Confirm payment</div>
+                    </div>
+                    <div class="card">
+                        <div class="lbl">MERCHANT</div>
+                        <div style="font-weight:bold; font-size:10px;">Merchant 12345</div>
+                    </div>
+                    <div class="card">
+                        <div class="lbl">AMOUNT</div>
+                        <div class="big" style="font-size:18px;">ETB 100</div>
+                    </div>
+                    <div style="display:flex; gap:4px; margin-top:6px;">
+                        <div class="mini-btn outline" style="flex:1;">Cancel</div>
+                        <div class="mini-btn primary" style="flex:1.6;">Confirm &amp; Pay</div>
+                    </div>
+                </div>
+                <div class="label">Phone — auto-launched</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 5: PIN -->
+        <div class="flow-step">
+            <span class="step-badge">5</span>
+            <div class="phone-mockup" style="width:160px; position:relative;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px; opacity:0.35;">
+                    <div class="hdr"><div class="eyebrow">Zoorya</div><div class="ttl" style="font-size:12px;">Confirm</div></div>
+                </div>
+                <div class="modal-overlay" style="top:10px; left:6px; right:6px; bottom:12px;">
+                    <div class="modal-dlg">
+                        <strong>Confirm payment</strong>
+                        <div style="color:var(--muted); margin:4px 0 8px;">Enter your PIN to authorize.</div>
+                        <div style="border:1px solid var(--divider); padding:6px; border-radius:4px; font-family:monospace;">• • • •</div>
+                        <div style="text-align:right; margin-top:6px; color:var(--brand); font-weight:bold;">PAY</div>
+                    </div>
+                </div>
+                <div class="label">Phone — PIN entry</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 6: Success -->
+        <div class="flow-step">
+            <span class="step-badge">6</span>
+            <div class="phone-mockup" style="width:160px; position:relative;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px; opacity:0.35;">
+                    <div class="hdr"><div class="eyebrow">Zoorya</div><div class="ttl" style="font-size:12px;">Confirm</div></div>
+                </div>
+                <div class="modal-overlay" style="top:10px; left:6px; right:6px; bottom:12px;">
+                    <div class="modal-dlg" style="text-align:center;">
+                        <div style="font-size:32px; color:var(--success);">✓</div>
+                        <strong>Payment authorized</strong>
+                        <div style="color:var(--muted); margin:4px 0 6px; font-size:9px;">Backend will notify Zoorya.</div>
+                        <div style="color:var(--brand); font-weight:bold; font-size:10px;">DONE</div>
+                    </div>
+                </div>
+                <div class="label">Phone — success</div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Try it yourself</h4>
+    <ol>
+        <li>On the POS, open Push Payment, select <strong>Auto-launch (Specific App)</strong>, leave the Target app package at <code>com.zoorya.zooryanfcsdkdemo</code> (or change to your own when testing your app), press <strong>Push Payment</strong>.</li>
+        <li>Unlock the phone (any screen) and tap its back against the POS antenna.</li>
+        <li>The confirmation screen opens automatically. Press <strong>Confirm &amp; Pay</strong>, enter any PIN, press <strong>Pay</strong>, then <strong>Done</strong>.</li>
+    </ol>
+
+    <div class="callout tip">
+        <strong>Open Mode is the same scenario</strong> but without the AAR "force-launch" hint. Use it when you want the customer to be able to pick between multiple partner apps that all declare <code>zoorya://</code>.
+    </div>
+
+    <!-- SCENARIO B: FOREGROUND LISTEN -->
+    <h3 style="margin-top:40px;"><span class="badge blue">Scenario B</span> Foreground listen (customer is already in your app)</h3>
+    <p>The customer opens your app first and navigates to a "Tap to Pay" screen. The POS push is delivered straight to that screen — no chooser, no app switch.</p>
+
+    <div class="flow-row">
+        <!-- Step 1: Phone Main -->
+        <div class="flow-step">
+            <span class="step-badge">1</span>
+            <div class="phone-mockup" style="width:160px;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px;">
+                    <div class="hdr">
+                        <div class="eyebrow">Zoorya NFC</div>
+                        <div class="ttl" style="font-size:12px;">Sample partner</div>
+                    </div>
+                    <div class="card">
+                        <div style="font-weight:bold; font-size:10px;">How to test</div>
+                        <div style="color:var(--muted); margin-top:4px; font-size:9px;">1. NFC on<br>2. Unlock<br>3. Tap POS</div>
+                    </div>
+                    <div class="mini-btn primary" style="margin-top:6px; display:block;">Listen for NFC tap</div>
+                </div>
+                <div class="label">Phone — Main</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 2: Phone Listen -->
+        <div class="flow-step">
+            <span class="step-badge">2</span>
+            <div class="phone-mockup" style="width:160px;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px;">
+                    <div class="hdr"><div class="eyebrow">Zoorya</div><div class="ttl" style="font-size:12px;">Listen for payment</div></div>
+                    <div style="background:var(--brand-light); border:1px solid var(--brand); border-radius:8px; padding:30px 8px; text-align:center;">
+                        <div style="font-size:32px;">📡</div>
+                        <div style="color:var(--brand-dark); font-weight:bold; font-size:11px; margin-top:6px;">Tap your phone on the POS</div>
+                        <div style="color:var(--muted); font-size:8px; margin-top:4px;">This screen is listening</div>
+                    </div>
+                </div>
+                <div class="label">Phone — Listen</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 3: POS Push -->
+        <div class="flow-step">
+            <span class="step-badge">3</span>
+            <div class="pos-mini">
+                <div class="screen" style="display:flex; gap:6px;">
+                    <div style="flex:1; background:white; border:1px solid var(--brand-light); padding:8px; border-radius:6px;">
+                        <strong style="font-size:10px;">Tap Mode</strong>
+                        <div class="fake-radio" style="font-size:9px;">Open Mode</div>
+                        <div class="fake-radio" style="font-size:9px;">Specific App</div>
+                        <div class="fake-radio selected" style="font-size:9px;">Foreground Listen</div>
+                    </div>
+                    <div style="flex:1; background:white; border:1px solid var(--brand-light); padding:8px; border-radius:6px; font-size:9px;">
+                        <strong style="font-size:10px;">Payment</strong>
+                        <div style="margin-top:4px;">Merchant: 12345</div>
+                        <div>Amount: 100 ETB</div>
+                        <div>Ref: ORDER001</div>
+                        <div style="background:var(--brand); color:white; padding:4px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-top:6px; text-align:center;">Push Payment</div>
+                    </div>
+                </div>
+                <div class="label">POS — Foreground Listen</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 4: Confirm -->
+        <div class="flow-step">
+            <span class="step-badge">4</span>
+            <div class="phone-mockup" style="width:160px;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px;">
+                    <div class="hdr"><div class="eyebrow">Zoorya</div><div class="ttl" style="font-size:12px;">Confirm payment</div></div>
+                    <div class="card">
+                        <div class="lbl">MERCHANT</div>
+                        <div style="font-weight:bold; font-size:10px;">Merchant 12345</div>
+                    </div>
+                    <div class="card">
+                        <div class="lbl">AMOUNT</div>
+                        <div class="big" style="font-size:18px;">ETB 100</div>
+                    </div>
+                    <div style="display:flex; gap:4px; margin-top:6px;">
+                        <div class="mini-btn outline" style="flex:1;">Cancel</div>
+                        <div class="mini-btn primary" style="flex:1.6;">Confirm &amp; Pay</div>
+                    </div>
+                </div>
+                <div class="label">Phone — Confirm</div>
+            </div>
+        </div>
+
+        <div class="flow-arrow">→</div>
+
+        <!-- Step 5: PIN + Success (combined) -->
+        <div class="flow-step">
+            <span class="step-badge">5</span>
+            <div class="phone-mockup" style="width:160px; position:relative;">
+                <div class="notch"></div>
+                <div class="screen" style="height:260px; opacity:0.35;">
+                    <div class="hdr"><div class="eyebrow">Zoorya</div><div class="ttl" style="font-size:12px;">Confirm</div></div>
+                </div>
+                <div class="modal-overlay" style="top:10px; left:6px; right:6px; bottom:12px;">
+                    <div class="modal-dlg" style="text-align:center;">
+                        <div style="font-size:26px; color:var(--success);">✓</div>
+                        <strong>Payment authorized</strong>
+                        <div style="color:var(--brand); font-weight:bold; font-size:10px; margin-top:6px;">DONE</div>
+                    </div>
+                </div>
+                <div class="label">Phone — PIN + Success</div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Try it yourself</h4>
+    <ol>
+        <li>On the phone, open the reference app and press <strong>Listen for NFC tap</strong>. You'll land on the "📡 Tap your phone" screen.</li>
+        <li>On the POS, select <strong>Foreground Listen</strong>, fill the payment fields, press <strong>Push Payment</strong>.</li>
+        <li>Tap the phone. The confirmation screen replaces the listen screen with no chooser or app switch.</li>
+        <li>Confirm, enter PIN, complete.</li>
+    </ol>
+
+    <div class="callout">
+        <strong>Key takeaway.</strong> Scenario A is zero-friction for the customer. Scenario B gives <em>you</em> full control over the UX (you can add account selection, pre-auth prompts, etc. on the listen screen). Most production apps support both.
+    </div>
+</section>
+
+<!-- 8. INTEGRATE INTO YOUR APP -->
+<section id="integrate">
+    <h2><span class="num">8.</span>Integrate into your app</h2>
+    <p>Three steps, ~10 lines of code. Copy the SDK files, add intent filters, parse the intent.</p>
+
+    <h3>Step 1. Copy the SDK files</h3>
+    <p>From the demo project, copy this folder into your own app:</p>
+    <pre><code>app/src/main/java/com/zoorya/zooryanfcsdkdemo/nfc/
+    ├── ZooryaNFC.java       <span class="c">// public entry point</span>
+    ├── PaymentData.java     <span class="c">// public data model</span>
+    └── NdefParser.java      <span class="c">// internal parser (don't import directly)</span></code></pre>
+    <p>Update the <code>package</code> declaration at the top of each file to match your project (e.g. <code>com.yourbank.wallet.nfc</code>). No third-party dependencies. Pure Android SDK code.</p>
+
+    <h3>Step 2. Register a payment Activity in your manifest</h3>
+    <pre><code><span class="k">&lt;manifest</span> <span class="a">xmlns:android</span>=<span class="s">"http://schemas.android.com/apk/res/android"</span><span class="k">&gt;</span>
+
+    <span class="k">&lt;uses-permission</span> <span class="a">android:name</span>=<span class="s">"android.permission.NFC"</span> <span class="k">/&gt;</span>
+    <span class="k">&lt;uses-feature</span> <span class="a">android:name</span>=<span class="s">"android.hardware.nfc"</span> <span class="a">android:required</span>=<span class="s">"false"</span> <span class="k">/&gt;</span>
+
+    <span class="k">&lt;application</span> ...<span class="k">&gt;</span>
+        <span class="c">&lt;!-- Your payment confirmation screen --&gt;</span>
+        <span class="k">&lt;activity</span>
+            <span class="a">android:name</span>=<span class="s">".PaymentActivity"</span>
+            <span class="a">android:exported</span>=<span class="s">"true"</span>
+            <span class="a">android:launchMode</span>=<span class="s">"singleTask"</span>
+            <span class="a">android:clearTaskOnLaunch</span>=<span class="s">"true"</span><span class="k">&gt;</span>
+
+            <span class="c">&lt;!-- Zoorya custom scheme (recommended) --&gt;</span>
+            <span class="k">&lt;intent-filter&gt;</span>
+                <span class="k">&lt;action</span> <span class="a">android:name</span>=<span class="s">"android.nfc.action.NDEF_DISCOVERED"</span> <span class="k">/&gt;</span>
+                <span class="k">&lt;category</span> <span class="a">android:name</span>=<span class="s">"android.intent.category.DEFAULT"</span> <span class="k">/&gt;</span>
+                <span class="k">&lt;data</span> <span class="a">android:scheme</span>=<span class="s">"zoorya"</span> <span class="k">/&gt;</span>
+            <span class="k">&lt;/intent-filter&gt;</span>
+
+            <span class="c">&lt;!-- Optional: also handle JSON text payloads --&gt;</span>
+            <span class="k">&lt;intent-filter&gt;</span>
+                <span class="k">&lt;action</span> <span class="a">android:name</span>=<span class="s">"android.nfc.action.NDEF_DISCOVERED"</span> <span class="k">/&gt;</span>
+                <span class="k">&lt;category</span> <span class="a">android:name</span>=<span class="s">"android.intent.category.DEFAULT"</span> <span class="k">/&gt;</span>
+                <span class="k">&lt;data</span> <span class="a">android:mimeType</span>=<span class="s">"text/plain"</span> <span class="k">/&gt;</span>
+            <span class="k">&lt;/intent-filter&gt;</span>
+        <span class="k">&lt;/activity&gt;</span>
+    <span class="k">&lt;/application&gt;</span>
+<span class="k">&lt;/manifest&gt;</span></code></pre>
+
+    <h3>Step 3. Read the payment in your Activity</h3>
+    <pre><code><span class="k">public class</span> <span class="t">PaymentActivity</span> <span class="k">extends</span> <span class="t">AppCompatActivity</span> {
+
+    <span class="k">@Override</span>
+    <span class="k">protected void</span> <span class="n">onCreate</span>(<span class="t">Bundle</span> state) {
+        <span class="k">super</span>.onCreate(state);
+        setContentView(<span class="t">R</span>.layout.activity_payment);
+
+        <span class="c">// STEP 1: parse the incoming NFC intent</span>
+        <span class="t">PaymentData</span> payment = <span class="t">ZooryaNFC</span>.parseIntent(getIntent());
+
+        <span class="k">if</span> (payment == <span class="k">null</span> || !payment.isValid()) {
+            <span class="c">// Not a Zoorya tap, or no data. Show an error or finish().</span>
+            finish();
+            <span class="k">return</span>;
+        }
+
+        <span class="c">// STEP 2: render the data in YOUR UI</span>
+        amountView.setText(payment.getCurrency() + <span class="s">" "</span> + payment.getAmount());
+        merchantView.setText(payment.getMerchantName());
+        refView.setText(payment.getReference());
+
+        <span class="c">// STEP 3: when the user confirms, run YOUR auth + charge flow</span>
+        findViewById(<span class="t">R</span>.id.btn_pay).setOnClickListener(v -&gt; {
+            askForPin(pin -&gt; chargeViaYourBackend(payment, pin));
+        });
+    }
+
+    <span class="k">@Override</span>
+    <span class="k">protected void</span> <span class="n">onNewIntent</span>(<span class="t">Intent</span> intent) {
+        <span class="k">super</span>.onNewIntent(intent);
+        setIntent(intent); <span class="c">// critical when launchMode=singleTask</span>
+    }
+}</code></pre>
+    <p>That's the whole integration. Everything else (your UX, PIN flow, backend calls) is exactly what it already is.</p>
+</section>
+
+<!-- 9. PAYLOAD CONTRACT -->
+<section id="payload">
+    <h2><span class="num">9.</span>Payload contract</h2>
+    <p>The fields the Zoorya POS emits. Your app receives them via <code>PaymentData</code>:</p>
+    <table>
+        <tr><th>Field</th><th>Method</th><th>Example</th><th>Always present?</th></tr>
+        <tr><td>Merchant code</td><td><code>data.getMerchantCode()</code></td><td><code>12345</code></td><td>Yes</td></tr>
+        <tr><td>Merchant name</td><td><code>data.getMerchantName()</code></td><td><code>ABC Shop</code></td><td>Optional</td></tr>
+        <tr><td>Amount</td><td><code>data.getAmount()</code></td><td><code>100.00</code></td><td>Yes</td></tr>
+        <tr><td>Currency (ISO-4217)</td><td><code>data.getCurrency()</code></td><td><code>ETB</code></td><td>Yes</td></tr>
+        <tr><td>Reference / idempotency key</td><td><code>data.getReference()</code></td><td><code>ORDER001</code></td><td>Yes</td></tr>
+        <tr><td><em>Any custom field</em></td><td><code>data.get("your_key")</code></td><td></td><td>Depends</td></tr>
+        <tr><td>Full payload</td><td><code>data.getAll()</code> (Map)</td><td></td><td>Yes</td></tr>
+        <tr><td>Raw NFC text</td><td><code>data.getRawPayload()</code></td><td></td><td>Yes</td></tr>
+    </table>
+    <div class="callout tip">
+        <strong>Adding fields later is non-breaking.</strong> If Zoorya starts sending <code>customer_id</code>, your app gets it instantly via <code>data.get("customer_id")</code>. No SDK update, no app update. It just appears.
+    </div>
+    <h3>Types matter</h3>
+    <ul>
+        <li><strong>Amount is a <code>String</code>,</strong> not a <code>double</code>. Use <code>new BigDecimal(data.getAmount())</code> for arithmetic.</li>
+        <li><strong>Currency is the ISO-4217 three-letter code.</strong> Look up symbols via <code>java.util.Currency.getInstance(...)</code>.</li>
+        <li><strong>Reference is an idempotency key.</strong> Two taps with the same reference within a short window = retry of the same transaction.</li>
+    </ul>
+</section>
+
+<!-- 10. TWO RECEPTION MODES -->
+<section id="modes">
+    <h2><span class="num">10.</span>Two reception modes</h2>
+    <p>Support either or both. The SDK code is identical for both.</p>
+    <table>
+        <tr>
+            <th style="width:45%">Auto-launch</th>
+            <th style="width:55%">Foreground listen</th>
+        </tr>
+        <tr>
+            <td>Customer taps the POS <strong>from any screen</strong> (home, another app). Your app opens automatically, jumps straight to the Confirm screen.</td>
+            <td>Customer opens your app first, goes to a <strong>"Tap to Pay"</strong> screen, then taps the POS. Data is delivered straight to that screen.</td>
+        </tr>
+        <tr>
+            <td>Driven by <strong>manifest intent filters</strong>.</td>
+            <td>Driven by <strong><code>enableForegroundDispatch()</code></strong> in an Activity's <code>onResume()</code>.</td>
+        </tr>
+        <tr>
+            <td>Simpler for the customer (no "open the app" step).</td>
+            <td>Puts your app in control of the UX. Good when your payment flow has other context to gather (e.g. choice of account).</td>
+        </tr>
+    </table>
+    <h3>Foreground-listen code skeleton</h3>
+    <pre><code><span class="k">public class</span> <span class="t">TapToPayActivity</span> <span class="k">extends</span> <span class="t">AppCompatActivity</span> {
+    <span class="k">private</span> <span class="t">NfcAdapter</span> nfc;
+    <span class="k">private</span> <span class="t">PendingIntent</span> dispatch;
+    <span class="k">private</span> <span class="t">IntentFilter</span>[] filters;
+
+    <span class="k">@Override protected void</span> <span class="n">onCreate</span>(<span class="t">Bundle</span> b) {
+        <span class="k">super</span>.onCreate(b);
+        nfc = <span class="t">NfcAdapter</span>.getDefaultAdapter(<span class="k">this</span>);
+        <span class="t">Intent</span> i = <span class="k">new</span> <span class="t">Intent</span>(<span class="k">this</span>, getClass()).addFlags(<span class="t">Intent</span>.FLAG_ACTIVITY_SINGLE_TOP);
+        <span class="k">int</span> flags = <span class="t">Build</span>.VERSION.SDK_INT &gt;= 31 ? <span class="t">PendingIntent</span>.FLAG_MUTABLE : 0;
+        dispatch = <span class="t">PendingIntent</span>.getActivity(<span class="k">this</span>, 0, i, flags);
+        filters = <span class="k">new</span> <span class="t">IntentFilter</span>[]{ <span class="k">new</span> <span class="t">IntentFilter</span>(<span class="t">NfcAdapter</span>.ACTION_NDEF_DISCOVERED) };
+    }
+
+    <span class="k">@Override protected void</span> <span class="n">onResume</span>()  { <span class="k">super</span>.onResume(); nfc.enableForegroundDispatch(<span class="k">this</span>, dispatch, filters, <span class="k">null</span>); }
+    <span class="k">@Override protected void</span> <span class="n">onPause</span>()   { <span class="k">super</span>.onPause();  nfc.disableForegroundDispatch(<span class="k">this</span>); }
+
+    <span class="k">@Override protected void</span> <span class="n">onNewIntent</span>(<span class="t">Intent</span> intent) {
+        <span class="k">super</span>.onNewIntent(intent);
+        <span class="t">PaymentData</span> p = <span class="t">ZooryaNFC</span>.parseIntent(intent);
+        <span class="k">if</span> (p != <span class="k">null</span> &amp;&amp; p.isValid()) renderConfirmScreen(p);
+    }
+}</code></pre>
+</section>
+
+<!-- 11. TEST YOUR INTEGRATION -->
+<section id="testing">
+    <h2><span class="num">11.</span>Test your integration</h2>
+    <p>Once you've wired the SDK into your own app:</p>
+    <div class="step">
+        <div class="num-circle">1</div>
+        <div class="body"><p>Install your app on the test phone and open it once from the launcher icon.</p></div>
+    </div>
+    <div class="step">
+        <div class="num-circle">2</div>
+        <div class="body"><p>On the POS, select <strong>Auto-launch (Specific App)</strong> and change the <strong>Target app package</strong> from <code>com.zoorya.zooryanfcsdkdemo</code> to <strong>your app's package name</strong> (e.g. <code>com.yourbank.wallet</code>).</p></div>
+    </div>
+    <div class="step">
+        <div class="num-circle">3</div>
+        <div class="body"><p>Press <strong>Push Payment</strong>, tap the phone. Your PaymentActivity should open. Log <code>payment.getAll()</code> to confirm every field arrived correctly.</p></div>
+    </div>
+    <div class="callout tip">
+        <strong>Tip:</strong> for rapid iteration during development, use <strong>Auto-launch (Open Mode)</strong>. As long as your app declares <code>android:scheme="zoorya"</code>, it'll be offered. No need to match the target package name.
+    </div>
+</section>
+
+<!-- 12. AFTER THE TAP: YOUR BACKEND -->
+<section id="backend">
+    <h2><span class="num">12.</span>After the tap: your backend</h2>
+    <p>The SDK's job ends the moment you have a <code>PaymentData</code>. From there, it's <em>your</em> existing payment pipeline:</p>
+    <ol>
+        <li>Authenticate the customer (PIN, biometric, OTP, whatever you already use).</li>
+        <li>Call your backend to charge the customer. Pass along <code>ref</code>, <code>merchant_code</code>, <code>amount</code>, <code>currency</code>.</li>
+        <li>Your backend talks to <strong>Zoorya's backend</strong> to record the transaction. Zoorya will share the backend contract separately (authentication, idempotency, webhook format).</li>
+        <li>On success, show a success dialog. On failure, show an error. Optionally trigger a transaction receipt.</li>
+    </ol>
+    <div class="callout">
+        <strong>Important:</strong> the phone ↔ POS only communicates the <em>initiation</em> data. Authorization and clearing happen server-to-server between your backend and Zoorya's. The POS learns the outcome via a push from Zoorya's backend.
+    </div>
+</section>
+
+<!-- 13. FAQ / TROUBLESHOOTING -->
+<section id="faq">
+    <h2><span class="num">13.</span>FAQ &amp; troubleshooting</h2>
+
+    <h3>My app doesn't open when I tap</h3>
+    <ol>
+        <li>Is NFC on? Check the phone's Settings.</li>
+        <li>Is the screen unlocked? Dispatch won't fire on a locked screen.</li>
+        <li>Was your app <em>ever</em> launched? Open it from the launcher once after installing.</li>
+        <li>On Android 12+, is <code>android:exported="true"</code> set on your Activity?</li>
+        <li>Is <code>zoorya</code> spelled correctly in the intent-filter's <code>android:scheme</code>?</li>
+        <li>Did you press <strong>Push Payment</strong> on the POS recently? The POS only stays "tap-ready" while the screen is active.</li>
+    </ol>
+
+    <h3>Tap opens the Play Store instead of my app</h3>
+    <p>You picked <strong>Auto-launch (Specific App)</strong> on the POS but the target package isn't installed on the phone, or it doesn't match your app's package ID. Install the matching app, or edit the <strong>Target app package</strong> field on the POS.</p>
+
+    <h3>A chooser dialog appears ("Open with…")</h3>
+    <p>More than one app on the phone declares the <code>zoorya://</code> scheme. This is expected once the ecosystem has multiple partners. The customer can tap "Always" to pick a default. For isolated testing, use <strong>Auto-launch (Specific App)</strong> with your exact package name to bypass the chooser.</p>
+
+    <h3>onCreate fires but PaymentData is null</h3>
+    <p>The incoming intent isn't NFC-related. Log <code>getIntent().getAction()</code>. If it's <code>android.intent.action.MAIN</code>, the user opened your app from the launcher, not from a tap. Handle both paths in your Activity (show a neutral state when there's no payment).</p>
+
+    <h3>Currency formatting</h3>
+    <p>The POS sends <code>currency="ETB"</code> and <code>amount="100"</code>. Format for display:</p>
+    <pre><code><span class="t">String</span> display = <span class="t">NumberFormat</span>.getCurrencyInstance(<span class="k">new</span> <span class="t">Locale</span>(<span class="s">"en"</span>, <span class="s">"ET"</span>))
+    .format(<span class="k">new</span> <span class="t">BigDecimal</span>(data.getAmount()));</code></pre>
+
+    <h3>Foreground dispatch isn't catching taps</h3>
+    <ul>
+        <li>Call <code>enableForegroundDispatch</code> in <code>onResume</code>, not <code>onCreate</code>.</li>
+        <li>On Android 12+, use <code>PendingIntent.FLAG_MUTABLE</code>.</li>
+        <li>The PendingIntent's target must be the same Activity that called <code>enableForegroundDispatch</code>.</li>
+    </ul>
+
+    <h3>Can I support iOS too?</h3>
+    <p>Not with this SDK. iOS NFC is read-only by default and requires a user-initiated session. A separate iOS guide will be provided when Zoorya adds iOS support.</p>
+
+    <h3>Can I use the SDK as an AAR instead of copy-paste?</h3>
+    <p>Yes. Once Zoorya publishes the official AAR, swap the <code>nfc/</code> folder for <code>implementation 'com.zoorya:nfc-sdk:1.x.y'</code>. The public API (<code>ZooryaNFC</code>, <code>PaymentData</code>) is stable. Only the import path changes.</p>
+</section>
+
+<!-- 14. SUPPORT -->
+<section id="support">
+    <h2><span class="num">14.</span>Support</h2>
+    <ul>
+        <li><strong>Sample app:</strong> the <code>ZooryaNFCSDKDemo</code> project is the reference integration. If something differs between your app and the demo, it's almost certainly your integration.</li>
+        <li><strong>Contact:</strong> reach out to your Zoorya integration manager for production API keys and backend onboarding.</li>
+        <li><strong>SDK version:</strong> <code>ZooryaNFC.VERSION</code>. Include this in any support ticket.</li>
+    </ul>
+</section>
+
+<div class="footnote">
+    Zoorya NFC · Partner Integration Guide · v1.0.0
+</div>
+
+    </main>
+</div>
+
+</body>
+</html>
